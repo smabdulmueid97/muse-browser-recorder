@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Muse Browser Recorder Test</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:sans-serif;overflow:hidden}
+  #label{position:fixed;top:4vh;left:0;right:0;text-align:center;font-size:5vh;font-weight:700}
+  #clock{position:fixed;bottom:4vh;left:0;right:0;text-align:center;font-size:4vh}
+  canvas{position:fixed;inset:0}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="label">Muse Browser Recorder Test</div>
+<div id="clock">00:00</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function size(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',size);size();
+const t0=Date.now();
+(function draw(){
+  const t=(Date.now()-t0)/1000;
+  const g=ctx.createLinearGradient(0,0,cv.width,cv.height);
+  g.addColorStop(0,'#123');g.addColorStop(1,'#315');
+  ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  const x=(Math.sin(t*0.7)*0.4+0.5)*cv.width, y=(Math.cos(t*0.9)*0.3+0.5)*cv.height;
+  ctx.fillStyle='#ffcf40';ctx.beginPath();ctx.arc(x,y,Math.min(cv.width,cv.height)*0.06,0,7);ctx.fill();
+  const s=Math.floor(t);
+  document.getElementById('clock').textContent=
+    String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  requestAnimationFrame(draw);
+})();
+// Test tone so the audio track has real sound to verify.
+const ac=new (window.AudioContext||window.webkitAudioContext)();
+const osc=ac.createOscillator(), gain=ac.createGain();
+osc.type='sine'; gain.gain.value=0.15;
+osc.connect(gain); gain.connect(ac.destination); osc.start();
+setInterval(()=>{ osc.frequency.setValueAtTime(440+220*Math.sin(Date.now()/500), ac.currentTime); },100);
+</script>
+</body></html>
