@@ -28,6 +28,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 VIDEO_FORMATS = ["mp4", "mkv", "webm", "mov", "avi"]
 AUDIO_FORMATS = ["mp3", "wav", "m4a", "flac", "ogg", "none"]
@@ -48,6 +49,7 @@ def find_chrome():
         if found:
             return found
     candidates = [
+        Path("/opt/muse-browser-recorder/chrome-for-testing/chrome-linux64/chrome"),
         Path.home() / ".cache/muse-browser-recorder/chrome-for-testing/chrome-linux64/chrome",
         Path(__file__).resolve().parent / ".chrome/chrome-linux64/chrome",
         Path("/tmp/muse-browser-recorder/chrome-for-testing/chrome-linux64/chrome"),
@@ -87,7 +89,8 @@ class Session:
             self.prefix = ["runuser", "-u", "nobody", "--", "env",
                            f"HOME={self.home}",
                            f"XDG_RUNTIME_DIR={self.runtime}",
-                           f"PULSE_SERVER=unix:{self.runtime}/pulse/native"]
+                           f"PULSE_SERVER=unix:{self.runtime}/pulse/native",
+                           f"PULSE_SINK={SINK_NAME}"]
         else:
             self.base = Path("/tmp/muse-browser-recorder")
             self.work = self.base / "work"
@@ -363,10 +366,23 @@ def main():
     signal.signal(signal.SIGTERM, on_signal)
 
     intermediate = session.work / f"{name}.intermediate.mkv"
+    url = args.url
+    if url.startswith("file://"):
+        # Chromium may run as an unprivileged user that cannot read files
+        # under the caller's home directory, so stage local files first.
+        src = Path(unquote(urlparse(url).path))
+        if src.exists():
+            staged = session.work / src.name
+            shutil.copyfile(src, staged)
+            os.chmod(staged, 0o644)
+            if session.as_root:
+                nobody = pwd.getpwnam("nobody")
+                os.chown(staged, nobody.pw_uid, nobody.pw_gid)
+            url = staged.as_uri()
     try:
         session.start_xvfb()
         session.start_pulse()
-        session.start_chrome(chrome, args.url)
+        session.start_chrome(chrome, url)
         if args.wait > 0:
             time.sleep(args.wait)
         session.start_ffmpeg(args.fps, args.crf, intermediate)

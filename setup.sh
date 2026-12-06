@@ -5,7 +5,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CACHE_DIR="${MUSE_RECORDER_CACHE:-$HOME/.cache/muse-browser-recorder}"
-CHROME_DIR="$CACHE_DIR/chrome-for-testing"
+# Prefer /opt so the browser can also run as an unprivileged user when the
+# recorder itself runs as root (a home-directory cache is not readable then).
+if mkdir -p /opt/muse-browser-recorder 2>/dev/null; then
+  CHROME_DIR="/opt/muse-browser-recorder/chrome-for-testing"
+else
+  CHROME_DIR="$CACHE_DIR/chrome-for-testing"
+fi
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -46,6 +52,7 @@ PY
   curl -fsSL "$CHROME_URL" -o "$CHROME_DIR/chrome.zip"
   unzip -q -o "$CHROME_DIR/chrome.zip" -d "$CHROME_DIR"
   chmod +x "$CHROME_DIR/chrome-linux64/chrome"
+  chmod -R a+rX "$CHROME_DIR"
   rm -f "$CHROME_DIR/chrome.zip"
   echo "-- Chrome installed: $CHROME_DIR/chrome-linux64/chrome"
 fi
