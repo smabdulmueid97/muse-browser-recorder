@@ -32,6 +32,9 @@ const ac=new (window.AudioContext||window.webkitAudioContext)();
 const osc=ac.createOscillator(), gain=ac.createGain();
 osc.type='sine'; gain.gain.value=0.15;
 osc.connect(gain); gain.connect(ac.destination); osc.start();
+ac.resume();
+setInterval(()=>{ document.getElementById('label').textContent=
+  'Muse Browser Recorder Test — audio: '+ac.state; },500);
 setInterval(()=>{ osc.frequency.setValueAtTime(440+220*Math.sin(Date.now()/500), ac.currentTime); },100);
 </script>
 </body></html>
