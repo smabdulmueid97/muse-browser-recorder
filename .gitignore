@@ -1,0 +1,4 @@
+recordings/
+*.log
+__pycache__/
+.chrome/

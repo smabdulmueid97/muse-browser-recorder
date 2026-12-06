@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Browser Recorder</title>
+<style>
+  body{margin:0;background:#0b1020;color:#e8ecf8;font-family:system-ui,sans-serif;line-height:1.6}
+  main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+  h1{font-size:2.2rem;margin:0 0 8px}
+  h2{margin-top:36px;font-size:1.3rem}
+  code,pre{background:#161d33;border-radius:8px}
+  code{padding:2px 6px}
+  pre{padding:16px;overflow-x:auto}
+  a{color:#7cc4ff}
+  .note{background:#161d33;border-left:4px solid #ffcf40;padding:12px 16px;border-radius:0 8px 8px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Muse Browser Recorder</h1>
+  <p>Records a Chromium browser running in Muse's workspace — video and audio
+  together — at up to 4K (3840×2160), and saves the result in common video and
+  audio formats.</p>
+
+  <p class="note">This page is the project page. The recorder itself runs on
+  Linux through <code>setup.sh</code>; GitHub Pages only hosts this page.</p>
+
+  <h2>Set up and record</h2>
+  <pre>git clone &lt;this-repository-url&gt;
+cd muse-browser-recorder
+./setup.sh
+./record.sh --url https://example.com --duration 30</pre>
+  <p><code>setup.sh</code> installs ffmpeg, Xvfb and PulseAudio, downloads
+  Chrome for Testing if no Chromium is present, then verifies every piece.
+  A healthy setup ends with <code>ALL CHECKS PASSED</code>.</p>
+
+  <h2>Formats</h2>
+  <ul>
+    <li>Video: MP4 (default), MKV, WebM, MOV, AVI</li>
+    <li>Audio: MP3 (default), WAV, M4A, FLAC, OGG</li>
+  </ul>
+
+  <h2>Test page</h2>
+  <p><a href="test/test.html">Open the test page</a> — moving graphics and a
+  test tone, so both the video and audio tracks can be verified.</p>
+
+  <h2>How it works</h2>
+  <p>The recorder starts Chromium on a virtual 4K screen, routes the browser's
+  sound through a PulseAudio null sink, and captures both with ffmpeg.
+  Chromium's DevTools port stays open during recording, so Muse can navigate
+  and drive the page while it records.</p>
+</main>
+</body>
+</html>
